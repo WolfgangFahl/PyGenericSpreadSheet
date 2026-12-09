@@ -3,6 +3,7 @@ Created on 2021-12-08
 
 @author: wf
 """
+
 import unittest
 
 from spreadsheet.spreadsheet import SpreadSheet

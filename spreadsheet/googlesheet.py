@@ -5,10 +5,10 @@ Created on 2022-04-18
 """
 
 import json
-import time
-import random
 import os
-from typing import Dict,List
+import random
+import time
+from typing import Dict, List
 
 import gspread
 from ez_wikidata.wbquery import WikibaseQuery
@@ -21,7 +21,13 @@ class GoogleSheet(object):
     GoogleSheet Handling
     """
 
-    def __init__(self, url: str, readonly: bool = True, max_retries:int=5, max_wait:float=60.0):
+    def __init__(
+        self,
+        url: str,
+        readonly: bool = True,
+        max_retries: int = 5,
+        max_wait: float = 60.0,
+    ):
         """
         Initializes an instance of GoogleSheet.
 
@@ -31,12 +37,14 @@ class GoogleSheet(object):
         """
         self.url = url
         self.sheet_dict = {}
-        self.scopes = ['https://www.googleapis.com/auth/spreadsheets.readonly'] \
-                      if readonly else \
-                      ['https://www.googleapis.com/auth/spreadsheets']
+        self.scopes = (
+            ["https://www.googleapis.com/auth/spreadsheets.readonly"]
+            if readonly
+            else ["https://www.googleapis.com/auth/spreadsheets"]
+        )
         self.sheet_dict = {}
-        self.max_retries=max_retries
-        self.max_wait=max_wait
+        self.max_retries = max_retries
+        self.max_wait = max_wait
         self.credentials = self.get_credentials()
 
     def safe_api_call(self, func, *args, **kwargs):
@@ -62,9 +70,14 @@ class GoogleSheet(object):
                     raise  # Reraise if not a quota limit error
 
                 # Calculate sleep time with exponential backoff
-                sleep_time = min(base_sleep * (2 ** attempt) + random.random(), self.max_wait - total_sleep)
+                sleep_time = min(
+                    base_sleep * (2**attempt) + random.random(),
+                    self.max_wait - total_sleep,
+                )
                 if total_sleep + sleep_time > self.max_wait:
-                    raise Exception(f"Exceeded maximum wait time of {self.max_wait} seconds for Google API calls.") from e
+                    raise Exception(
+                        f"Exceeded maximum wait time of {self.max_wait} seconds for Google API calls."
+                    ) from e
 
                 print(f"Quota exceeded, retrying in {sleep_time:.2f} seconds.")
                 time.sleep(sleep_time)
@@ -76,17 +89,22 @@ class GoogleSheet(object):
         Check for Google API credentials in the home directory or
         the GOOGLE_API_KEY environment variable
         """
-        google_api_key_json=os.getenv("GOOGLE_API_KEY")
-        credentials=None
+        google_api_key_json = os.getenv("GOOGLE_API_KEY")
+        credentials = None
         if google_api_key_json:
-            creds_dict=json.loads(google_api_key_json)
-            credentials=Credentials.from_service_account_info(creds_dict, scopes=self.scopes)
+            creds_dict = json.loads(google_api_key_json)
+            credentials = Credentials.from_service_account_info(
+                creds_dict, scopes=self.scopes
+            )
         else:
-            cred_path = os.path.join(os.path.expanduser("~"), ".ose", "google-api-key.json")
+            cred_path = os.path.join(
+                os.path.expanduser("~"), ".ose", "google-api-key.json"
+            )
             if os.path.exists(cred_path):
-                credentials = Credentials.from_service_account_file(cred_path, scopes=self.scopes)
+                credentials = Credentials.from_service_account_file(
+                    cred_path, scopes=self.scopes
+                )
         return credentials
-
 
     def open(self, sheet_names: list = None) -> dict:
         """
@@ -114,7 +132,7 @@ class GoogleSheet(object):
 
         return self.sheet_dict
 
-    def asListOfDicts(self, sheet_name: str)->List:
+    def asListOfDicts(self, sheet_name: str) -> List:
         """
         Converts a sheet to a list of dictionaries.
 
@@ -159,7 +177,7 @@ class GoogleSheet(object):
         gs = GoogleSheet(url)
         gs.open([sheetName])
         entityMapRows = gs.asListOfDicts(sheetName)
-        queries=WikibaseQuery.ofMapRows(entityMapRows, debug=debug)
+        queries = WikibaseQuery.ofMapRows(entityMapRows, debug=debug)
         return queries
 
     @classmethod

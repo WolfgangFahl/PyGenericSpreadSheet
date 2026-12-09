@@ -3,6 +3,7 @@ Created on 2021-12-29
 
 @author: wf
 """
+
 from spreadsheet.spreadsheet import SpreadSheetType
 from tests.basetest import BaseTest
 

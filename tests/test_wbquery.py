@@ -3,6 +3,7 @@ Created on 2022-04-30
 
 @author: wf
 """
+
 import pprint
 from typing import List, Optional
 
@@ -27,7 +28,7 @@ class TestWikibaseQuery(BaseTest):
         see https://github.com/WolfgangFahl/PyGenericSpreadSheet/issues/4
         """
         debug = self.debug
-        #debug = True
+        # debug = True
         url = "https://docs.google.com/spreadsheets/d/1AZ4tji1NDuPZ0gwsAxOADEQ9jz_67yRao2QcCaJQjmk"
         google_sheet = GoogleSheet(url)
         sheetName = "WorldPrayerDay"
@@ -43,7 +44,7 @@ class TestWikibaseQuery(BaseTest):
             self.assertTrue(len(wpdlist) > 90)
         self.assertTrue("God\\'s Wisdom" in sparqlQuery)
 
-    def getContinentQuery(self, pkColumn: str="item", debug: bool = False):
+    def getContinentQuery(self, pkColumn: str = "item", debug: bool = False):
         url = "https://docs.google.com/spreadsheets/d/1ciz_hvLpPlSm_Y30HapuERBOyRBh-NC4UFxKOBU49Tw"
         sheetName = "Continent"
         entityName = sheetName

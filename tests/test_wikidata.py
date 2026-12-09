@@ -3,6 +3,7 @@ Created on 01.03.2024
 
 @author: wf
 """
+
 from ez_wikidata.wikidata import Wikidata
 from lodstorage.lod import LOD
 
@@ -26,7 +27,7 @@ class TestWikidataWithGoogleSheet(BaseTest):
         # http://learningwikibase.com/data-import/
         # https://github.com/SuLab/scheduled-bots/blob/main/scheduled_bots/wikipathways/bot.py
         debug = self.debug
-        #debug = True
+        # debug = True
         url = "https://docs.google.com/spreadsheets/d/1AZ4tji1NDuPZ0gwsAxOADEQ9jz_67yRao2QcCaJQjmk"
         self.gs = GoogleSheet(url)
         spreadSheetNames = ["WorldPrayerDay", "WikidataMapping"]
