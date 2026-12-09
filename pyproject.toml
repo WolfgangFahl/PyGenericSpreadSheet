@@ -18,7 +18,7 @@ readme = "README.md"
 license= "Apache-2.0"
 dependencies = [
   # https://pypi.org/project/pylodstorage/
-  "pylodstorage>=0.16.4",
+  "pylodstorage>=0.19",
   # https://pypi.org/project/odfpy/
   "odfpy>=1.4.1",
   # https://pypi.org/project/XlsxWriter/
