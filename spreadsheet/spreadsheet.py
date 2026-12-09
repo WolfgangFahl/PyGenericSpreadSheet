@@ -416,17 +416,70 @@ class ExcelDocument(SpreadSheet):
         name: str,
         engine: str = None,
         spreadSheetType: SpreadSheetType = SpreadSheetType.EXCEL,
+        strings_to_numbers: bool = True,
+        date_format: str = None,
+        datetime_format: str = None,
     ):
         """
         Args:
             name(str): name of the document
+            strings_to_numbers(bool): write strings that look like numbers as numbers
+            date_format(str): Excel number format of date cells e.g. "dd.mm.yyyy"
+            datetime_format(str): Excel number format of datetime cells e.g. "hh:mm"
         """
         super().__init__(name=name, spreadSheetType=spreadSheetType)
         if engine is None:
             engine = "xlsxwriter"
-        self.engine_kwargs = {"options": {"strings_to_numbers": True}}
+        self.engine_kwargs = {"options": {"strings_to_numbers": strings_to_numbers}}
+        self.date_format = date_format
+        self.datetime_format = datetime_format
+        # table name -> column name -> dict with num_format, width and wrap
+        self.column_formats = {}
 
         self.engine = engine
+
+    def setColumnFormat(
+        self,
+        table: str,
+        column: str,
+        num_format: str = None,
+        width: float = None,
+        wrap: bool = False,
+    ):
+        """
+        set the format of a column of the given table
+
+        Args:
+            table(str): name of the table
+            column(str): name of the column
+            num_format(str): Excel number format e.g. "0.00"
+            width(float): column width in characters
+            wrap(bool): wrap the text of the cells
+        """
+        self.column_formats.setdefault(table, {})[column] = {
+            "num_format": num_format,
+            "width": width,
+            "wrap": wrap,
+        }
+
+    def applyColumnFormats(self, writer, tableName: str, df: pd.DataFrame):
+        """
+        apply the column formats of the given table
+        """
+        formats = self.column_formats.get(tableName, {})
+        if not formats:
+            return
+        workbook = writer.book
+        worksheet = writer.sheets[tableName]
+        for col, column in enumerate(df.columns):
+            if column in formats:
+                spec = formats[column]
+                props = {"valign": "top"}
+                if spec["num_format"]:
+                    props["num_format"] = spec["num_format"]
+                if spec["wrap"]:
+                    props["text_wrap"] = True
+                worksheet.set_column(col, col, spec["width"], workbook.add_format(props))
 
     def toBytesIO(self) -> BytesIO:
         """
@@ -441,10 +494,13 @@ class ExcelDocument(SpreadSheet):
             buffer,
             engine=self.engine,
             engine_kwargs=self.engine_kwargs,
+            date_format=self.date_format,
+            datetime_format=self.datetime_format,
         ) as writer:
             for tableName, tableData in self.tables.items():
                 df = pd.DataFrame(tableData)
                 df.to_excel(writer, sheet_name=tableName, index=False)
+                self.applyColumnFormats(writer, tableName, df)
         buffer.seek(0)
         buffer.name = self.filename
         return buffer
